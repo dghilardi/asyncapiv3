@@ -23,8 +23,8 @@ fn deserialize_asyncapi_v3_examples() {
 fn deserialize_spec(entry: &Path) -> Result<AsyncApiSpec, Box<dyn std::error::Error>> {
     let file = File::open(entry)?;
     let reader = BufReader::new(file);
-    let spec = serde_yaml::from_reader::<_, AsyncApiSpec>(reader).inspect_err(|err| {
-        println!("Error location: {:?}", err.location());
+    let spec = serde_saphyr::from_reader::<_, AsyncApiSpec>(reader).inspect_err(|err| {
+        println!("YAML error: {err}");
     })?;
     Ok(spec)
 }
@@ -34,8 +34,8 @@ fn deserialize_spec(entry: &Path) -> Result<AsyncApiSpec, Box<dyn std::error::Er
 fn preserve_order() {
     fn assert_eq_with_preserved_order(a: &AsyncApiSpec, b: &AsyncApiSpec) {
         assert_eq!(
-            serde_yaml::to_string(a).unwrap(),
-            serde_yaml::to_string(b).unwrap(),
+            serde_saphyr::to_string(a).unwrap(),
+            serde_saphyr::to_string(b).unwrap(),
         );
     }
 
@@ -55,10 +55,12 @@ fn preserve_order() {
     assert_eq_with_preserved_order(&spec, &roundtrip);
 
     // spec -> yaml string -> spec
-    let roundtrip = serde_yaml::from_str(&serde_yaml::to_string(&spec).unwrap()).unwrap();
+    let yaml = serde_saphyr::to_string(&spec).unwrap();
+    let roundtrip = serde_saphyr::from_str(&yaml).unwrap();
     assert_eq_with_preserved_order(&spec, &roundtrip);
 
     // spec -> yaml value -> spec
-    let roundtrip = serde_yaml::from_value(serde_yaml::to_value(&spec).unwrap()).unwrap();
+    let value: serde_json::Value = serde_saphyr::from_str(&yaml).unwrap();
+    let roundtrip = serde_saphyr::from_str(&serde_saphyr::to_string(&value).unwrap()).unwrap();
     assert_eq_with_preserved_order(&spec, &roundtrip);
 }

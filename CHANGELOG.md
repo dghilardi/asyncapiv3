@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] 2026-12-01
+### Changed
+- Use a maintained YAML parser in the AsyncAPI example and round-trip tests.
+
 ## [0.2.0] 2026-09-19
 ### Added
 - Add `Clone` derive to the `Error` enum
